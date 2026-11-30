@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Edit2 } from "lucide-react";
+import { DesktopOnlyTable, MobileCardList, MobileEntityCard } from "@/components/mobile/MobileEntityCard";
 
 interface CategoriaConCount {
   id: string;
@@ -74,9 +75,9 @@ export default function CategoriasPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Categorías</h1>
-        <Button onClick={abrirNuevo}><Plus className="h-4 w-4" /> Nueva categoría</Button>
+        <Button className="min-h-11" onClick={abrirNuevo}><Plus className="h-4 w-4" /> Nueva categoría</Button>
       </div>
 
       <Card>
@@ -84,36 +85,53 @@ export default function CategoriasPage() {
           {loading ? (
             <div className="py-12 text-center text-gray-500">Cargando...</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b bg-gray-50">
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">Descripción</th>
-                    <th className="text-center px-4 py-3 font-medium text-gray-600">Orden</th>
-                    <th className="text-center px-4 py-3 font-medium text-gray-600">Productos</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {categorias.map((c) => (
-                    <tr key={c.id} className="border-b border-gray-50 hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium text-gray-900">{c.nombre}</td>
-                      <td className="px-4 py-3 text-gray-600 text-xs">{c.descripcion ?? "-"}</td>
-                      <td className="px-4 py-3 text-center text-gray-600">{c.orden}</td>
-                      <td className="px-4 py-3 text-center">
-                        <Badge variant="secondary">{c._count.productos}</Badge>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <Button variant="ghost" size="icon" onClick={() => abrirEditar(c)}>
-                          <Edit2 className="h-4 w-4" />
-                        </Button>
-                      </td>
+            <>
+              <MobileCardList className="p-3">
+                {categorias.map((c) => (
+                  <MobileEntityCard
+                    key={`m-${c.id}`}
+                    title={c.nombre}
+                    badge={<Badge variant="secondary">{c._count.productos} prod.</Badge>}
+                    meta={<>{c.descripcion && <div>{c.descripcion}</div>}<div>Orden {c.orden}</div></>}
+                    actions={
+                      <Button variant="outline" className="min-h-11 w-full" onClick={() => abrirEditar(c)}>
+                        <Edit2 className="h-4 w-4" /> Editar
+                      </Button>
+                    }
+                  />
+                ))}
+              </MobileCardList>
+              <DesktopOnlyTable>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-gray-50">
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre</th>
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Descripción</th>
+                      <th className="text-center px-4 py-3 font-medium text-gray-600">Orden</th>
+                      <th className="text-center px-4 py-3 font-medium text-gray-600">Productos</th>
+                      <th className="text-right px-4 py-3 font-medium text-gray-600">Acciones</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {categorias.map((c) => (
+                      <tr key={c.id} className="border-b border-gray-50 hover:bg-gray-50">
+                        <td className="px-4 py-3 font-medium text-gray-900">{c.nombre}</td>
+                        <td className="px-4 py-3 text-gray-600 text-xs">{c.descripcion ?? "-"}</td>
+                        <td className="px-4 py-3 text-center text-gray-600">{c.orden}</td>
+                        <td className="px-4 py-3 text-center">
+                          <Badge variant="secondary">{c._count.productos}</Badge>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Button variant="ghost" size="icon" onClick={() => abrirEditar(c)}>
+                            <Edit2 className="h-4 w-4" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </DesktopOnlyTable>
+            </>
           )}
         </CardContent>
       </Card>

@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Search, Edit2, UserX, UserCheck, Phone, Mail } from "lucide-react";
+import { DesktopOnlyTable, MobileCardList, MobileEntityCard } from "@/components/mobile/MobileEntityCard";
 import type { Cliente } from "@/types";
 
 export default function ClientesAdminPage() {
@@ -133,7 +134,38 @@ export default function ClientesAdminPage() {
           ) : clientes.length === 0 ? (
             <div className="py-12 text-center text-gray-500">No hay clientes</div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <MobileCardList className="p-3">
+              {clientes.map((c) => {
+                const tipo = (c as unknown as { tipoCliente?: { nombre: string } }).tipoCliente;
+                return (
+                  <MobileEntityCard
+                    key={`m-${c.id}`}
+                    title={c.nombre}
+                    badge={<Badge variant={c.estado ? "success" : "secondary"}>{c.estado ? "Activo" : "Inactivo"}</Badge>}
+                    meta={
+                      <>
+                        {c.email && <div>{c.email}</div>}
+                        {c.telefono && <div>{c.telefono}</div>}
+                        {c.direccion && <div>{c.direccion}</div>}
+                        {tipo && <div className="text-pink-700">{tipo.nombre}</div>}
+                      </>
+                    }
+                    actions={
+                      <>
+                        <Button variant="outline" className="min-h-11 flex-1" onClick={() => abrirEditar(c)}>
+                          <Edit2 className="h-4 w-4" /> Editar
+                        </Button>
+                        <Button variant="outline" className="min-h-11" onClick={() => toggleEstado(c)}>
+                          {c.estado ? <UserX className="h-4 w-4 text-red-500" /> : <UserCheck className="h-4 w-4 text-green-500" />}
+                        </Button>
+                      </>
+                    }
+                  />
+                );
+              })}
+            </MobileCardList>
+            <DesktopOnlyTable>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-gray-50">
@@ -178,7 +210,8 @@ export default function ClientesAdminPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </DesktopOnlyTable>
+            </>
           )}
         </CardContent>
       </Card>

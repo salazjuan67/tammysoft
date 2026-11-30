@@ -67,8 +67,11 @@ export default function RemitoPage({ params }: { params: Promise<{ id: string }>
         }
       `}</style>
 
-      <div className="mb-4 flex justify-end print:hidden">
-        <Button onClick={() => window.print()}>
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <p className="text-sm text-gray-500 md:hidden">
+          Remito pensado para imprimir; en el celu se ve el borrador.
+        </p>
+        <Button className="min-h-11 w-full sm:w-auto" onClick={() => window.print()}>
           <Printer className="h-4 w-4 mr-2" />
           Imprimir
         </Button>

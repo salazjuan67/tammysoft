@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { formatCurrency } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Search, Edit2, Save, RefreshCw, TrendingUp, TrendingDown, ClipboardPaste } from "lucide-react";
+import { DesktopOnlyTable, MobileCardList, MobileEntityCard } from "@/components/mobile/MobileEntityCard";
 import type { Categoria } from "@/types";
 
 interface ProductoConCategoria {
@@ -351,7 +352,42 @@ export default function ProductosAdminPage() {
           ) : productosFiltrados.length === 0 ? (
             <div className="py-12 text-center text-gray-500">No hay productos</div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <MobileCardList className="p-3">
+              {productosFiltrados.map((prod) => (
+                <MobileEntityCard
+                  key={`m-${prod.id}`}
+                  title={prod.nombre}
+                  badge={<Badge variant={prod.activo ? "success" : "secondary"}>{prod.activo ? "Activo" : "Inactivo"}</Badge>}
+                  meta={
+                    <>
+                      <div>{prod.categoria?.nombre}</div>
+                      {prod.descripcion && <div>{prod.descripcion}</div>}
+                    </>
+                  }
+                  actions={
+                    modoPreciosMasivos ? (
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        className="min-h-11 w-full"
+                        value={preciosEditados[prod.id] ?? Number(prod.precio).toFixed(2)}
+                        onChange={(e) => setPreciosEditados((prev) => ({ ...prev, [prod.id]: e.target.value }))}
+                      />
+                    ) : (
+                      <>
+                        <span className="font-semibold mr-auto">{formatCurrency(Number(prod.precio))}</span>
+                        <Button variant="outline" className="min-h-11" onClick={() => abrirEditar(prod)}>
+                          <Edit2 className="h-4 w-4" /> Editar
+                        </Button>
+                      </>
+                    )
+                  }
+                />
+              ))}
+            </MobileCardList>
+            <DesktopOnlyTable>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-gray-50">
@@ -400,7 +436,8 @@ export default function ProductosAdminPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </DesktopOnlyTable>
+            </>
           )}
         </CardContent>
       </Card>

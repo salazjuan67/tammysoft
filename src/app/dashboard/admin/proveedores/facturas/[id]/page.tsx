@@ -82,19 +82,21 @@ export default function DetalleFacturaProveedorPage({ params }: { params: Promis
   return (
     <div className="space-y-6 max-w-3xl">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/admin/proveedores/facturas")}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">Factura {factura.numeroFactura}</h1>
-          <p className="text-gray-500 text-sm">{factura.proveedor.nombre} · {formatDate(factura.fechaEmision)}</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
+          <Button variant="ghost" className="min-h-11 min-w-11" size="sm" onClick={() => router.push("/dashboard/admin/proveedores/facturas")}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Factura {factura.numeroFactura}</h1>
+            <p className="text-gray-500 text-sm">{factura.proveedor.nombre} · {formatDate(factura.fechaEmision)}</p>
+          </div>
+          <Badge variant={ESTADO_BADGE[factura.estadoMostrar] ?? "secondary"} className="text-sm px-3 py-1 shrink-0">
+            {ESTADO_LABEL[factura.estadoMostrar] ?? factura.estadoMostrar}
+          </Badge>
         </div>
-        <Badge variant={ESTADO_BADGE[factura.estadoMostrar] ?? "secondary"} className="text-sm px-3 py-1">
-          {ESTADO_LABEL[factura.estadoMostrar] ?? factura.estadoMostrar}
-        </Badge>
         {factura.estado !== "PAGADA" && (
-          <Button onClick={() => { setShowPago(true); setPagoForm(f => ({ ...f, monto: String(factura.saldoPendiente) })); }}>
+          <Button className="min-h-11 w-full sm:w-auto" onClick={() => { setShowPago(true); setPagoForm(f => ({ ...f, monto: String(factura.saldoPendiente) })); }}>
             <CreditCard className="h-4 w-4 mr-2" /> Registrar Pago
           </Button>
         )}
@@ -125,8 +127,8 @@ export default function DetalleFacturaProveedorPage({ params }: { params: Promis
 
       {/* Montos */}
       <Card>
-        <CardContent className="pt-4">
-          <table className="w-full text-sm">
+        <CardContent className="pt-4 overflow-x-auto">
+          <table className="w-full text-sm min-w-[280px]">
             <tbody>
               {factura.montoIva > 0 && <>
                 <tr className="border-b border-gray-50"><td className="py-2 text-gray-500">Neto</td><td className="py-2 text-right">{formatCurrency(factura.montoNeto)}</td></tr>

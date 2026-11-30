@@ -120,7 +120,7 @@ export default function ReporteDistribuidoresPage() {
 
       {/* Totales generales */}
       {!loading && distribuidores.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
             { label: "Pedidos", value: totalesGenerales.cantidadPedidos.toString(), color: "text-gray-900" },
             { label: "Total pedidos", value: formatCurrency(totalesGenerales.montoTotal), color: "text-gray-900" },

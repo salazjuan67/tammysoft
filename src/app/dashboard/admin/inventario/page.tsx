@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { ArrowLeft, Package, Search } from "lucide-react";
+import { DesktopOnlyTable, MobileCardList, MobileEntityCard } from "@/components/mobile/MobileEntityCard";
 
 interface Insumo {
   id: string;
@@ -116,7 +117,34 @@ export default function InventarioPage() {
               Todavía no hay insumos. Cargá una factura de proveedor con ítems.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <MobileCardList className="p-3">
+              {items.map((i) => (
+                <MobileEntityCard
+                  key={`m-${i.id}`}
+                  title={i.nombre}
+                  badge={i.bajoMinimo ? <Badge variant="warning">Bajo mínimo</Badge> : <Badge variant="success">OK</Badge>}
+                  meta={<div>{i.stockActual} {i.unidad} · mín. {i.stockMinimo}</div>}
+                  actions={
+                    editId === i.id ? (
+                      <div className="w-full space-y-2">
+                        <div className="flex gap-2">
+                          <Input className="min-h-11" type="number" value={editStock} onChange={(e) => setEditStock(e.target.value)} placeholder="Stock" />
+                          <Input className="min-h-11" type="number" value={editMin} onChange={(e) => setEditMin(e.target.value)} placeholder="Mín" />
+                        </div>
+                        <div className="flex gap-2">
+                          <Button className="min-h-11 flex-1" onClick={guardarAjuste} disabled={saving}>{saving ? "..." : "Guardar"}</Button>
+                          <Button className="min-h-11" variant="outline" onClick={() => setEditId(null)}>Cancelar</Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <Button className="min-h-11 w-full" variant="outline" onClick={() => empezarEdicion(i)}>Ajustar</Button>
+                    )
+                  }
+                />
+              ))}
+            </MobileCardList>
+            <DesktopOnlyTable>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-gray-50">
@@ -168,7 +196,8 @@ export default function InventarioPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </DesktopOnlyTable>
+            </>
           )}
         </CardContent>
       </Card>

@@ -144,21 +144,21 @@ export default function SolicitudesPage() {
                 </div>
 
                 {/* Resumen montos */}
-                <div className="grid grid-cols-4 gap-3 mt-3 bg-gray-50 rounded-xl p-3 text-xs text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 bg-gray-50 rounded-xl p-3 text-xs text-center">
                   <div>
-                    <p className="text-gray-400">💵 Efectivo</p>
+                    <p className="text-gray-400">Efectivo</p>
                     <p className="font-semibold text-gray-700">{formatCurrency(sol.montoEfectivo)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400">📄 Base factura</p>
+                    <p className="text-gray-400">Base factura</p>
                     <p className="font-semibold">{formatCurrency(sol.montoBase)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400">🧾 IVA {Math.round(sol.tasaIva * 100)}%</p>
+                    <p className="text-gray-400">IVA {Math.round(sol.tasaIva * 100)}%</p>
                     <p className="font-semibold text-blue-600">{formatCurrency(sol.montoIva)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400">💳 Total factura</p>
+                    <p className="text-gray-400">Total factura</p>
                     <p className="font-bold text-pink-600">{formatCurrency(sol.montoTransfer)}</p>
                   </div>
                 </div>
@@ -191,7 +191,7 @@ export default function SolicitudesPage() {
                           </div>
                           <p className="font-semibold">{formatCurrency(item.pedidoMontoTotal)}</p>
                         </div>
-                        <div className="grid grid-cols-4 gap-2 mt-2 text-xs text-center bg-gray-50 rounded-lg p-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2 text-xs text-center bg-gray-50 rounded-lg p-2">
                           <div>
                             <p className="text-gray-400">Facturar</p>
                             <p className="font-semibold">{Math.round(item.porcentajeFacturado * 100)}%</p>

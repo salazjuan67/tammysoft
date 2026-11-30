@@ -443,7 +443,7 @@ function TabCobranza() {
             <p className="text-green-600 text-sm text-center py-8 font-medium">✅ Sin deudas pendientes</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[480px]">
                 <thead>
                   <tr className="border-b border-gray-100 text-xs text-gray-500 uppercase">
                     <th className="text-left pb-2 pr-4">Cliente</th>
@@ -591,24 +591,26 @@ function TabGastos() {
             {deudaProv.length === 0 ? (
               <p className="text-center text-gray-400 py-8 text-sm">Sin deuda a proveedores</p>
             ) : (
-              <table className="w-full text-sm">
-                <thead><tr className="border-b bg-gray-50">
-                  <th className="text-left px-4 py-2 font-medium text-gray-600">Proveedor</th>
-                  <th className="text-right px-4 py-2 font-medium text-gray-600">Pendiente</th>
-                  <th className="text-right px-4 py-2 font-medium text-gray-600">Vencido</th>
-                </tr></thead>
-                <tbody>
-                  {deudaProv.map(p => (
-                    <tr key={p.proveedorId} className="border-b border-gray-50">
-                      <td className="px-4 py-2.5 font-medium text-gray-900">{p.nombre}</td>
-                      <td className="px-4 py-2.5 text-right font-semibold text-orange-600">{formatCurrency(p.pendiente)}</td>
-                      <td className={`px-4 py-2.5 text-right font-semibold ${p.vencidas > 0 ? "text-red-600" : "text-gray-400"}`}>
-                        {p.vencidas > 0 ? formatCurrency(p.vencidas) : "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm min-w-[480px]">
+                  <thead><tr className="border-b bg-gray-50">
+                    <th className="text-left px-4 py-2 font-medium text-gray-600">Proveedor</th>
+                    <th className="text-right px-4 py-2 font-medium text-gray-600">Pendiente</th>
+                    <th className="text-right px-4 py-2 font-medium text-gray-600">Vencido</th>
+                  </tr></thead>
+                  <tbody>
+                    {deudaProv.map(p => (
+                      <tr key={p.proveedorId} className="border-b border-gray-50">
+                        <td className="px-4 py-2.5 font-medium text-gray-900">{p.nombre}</td>
+                        <td className="px-4 py-2.5 text-right font-semibold text-orange-600">{formatCurrency(p.pendiente)}</td>
+                        <td className={`px-4 py-2.5 text-right font-semibold ${p.vencidas > 0 ? "text-red-600" : "text-gray-400"}`}>
+                          {p.vencidas > 0 ? formatCurrency(p.vencidas) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </CardContent>
         </Card>

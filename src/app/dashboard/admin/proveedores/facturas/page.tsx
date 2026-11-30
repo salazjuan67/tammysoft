@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { Plus, FileText, ChevronLeft, ChevronRight, Pencil, Trash2, CreditCard, Camera, Sparkles, Package } from "lucide-react";
+import { DesktopOnlyTable, MobileCardList, MobileEntityCard } from "@/components/mobile/MobileEntityCard";
 import Link from "next/link";
 
 interface FacturaProveedor {
@@ -424,7 +425,50 @@ export default function FacturasProveedoresPage() {
           ) : facturas.length === 0 ? (
             <div className="py-12 text-center text-gray-400 text-sm">No hay facturas</div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <MobileCardList className="p-3">
+              {facturas.map((f) => (
+                <MobileEntityCard
+                  key={`m-${f.id}`}
+                  title={`${f.numeroFactura} · ${f.proveedor.nombre}`}
+                  badge={
+                    <Badge variant={ESTADO_BADGE[f.estadoMostrar] ?? "secondary"}>
+                      {ESTADO_LABEL[f.estadoMostrar] ?? f.estadoMostrar}
+                    </Badge>
+                  }
+                  meta={
+                    <>
+                      <div>{f.concepto}</div>
+                      <div>{formatDate(f.fechaEmision)} · {formatCurrency(f.montoTotal)}</div>
+                      <div className={f.saldoPendiente > 0 ? "text-red-600" : "text-green-600"}>
+                        {f.saldoPendiente > 0 ? `Saldo ${formatCurrency(f.saldoPendiente)}` : "Pagada"}
+                      </div>
+                    </>
+                  }
+                  actions={
+                    <>
+                      <Button className="min-h-11 flex-1" variant="outline" onClick={() => router.push(`/dashboard/admin/proveedores/facturas/${f.id}`)}>
+                        Ver
+                      </Button>
+                      {f.estado !== "PAGADA" && (
+                        <Button
+                          className="min-h-11 text-green-700 border-green-200"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setPagoFactura(f);
+                            setPagoForm({ monto: String(f.saldoPendiente), tipoPago: "TRANSFERENCIA", referencia: "", fechaPago: "", observaciones: "" });
+                          }}
+                        >
+                          <CreditCard className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </>
+                  }
+                />
+              ))}
+            </MobileCardList>
+            <DesktopOnlyTable>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-gray-50">
@@ -477,7 +521,8 @@ export default function FacturasProveedoresPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </DesktopOnlyTable>
+            </>
           )}
           {totalPages > 1 && (
             <div className="flex items-center justify-between px-4 py-3 border-t">

@@ -159,14 +159,14 @@ export default function DetalleFacturaPage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-6 max-w-3xl">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" onClick={() => router.push("/dashboard/facturacion")}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-3 min-w-0">
+          <Button variant="outline" className="min-h-11 shrink-0" size="sm" onClick={() => router.push("/dashboard/facturacion")}>
             <ArrowLeft className="h-4 w-4 mr-1" /> Volver
           </Button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-gray-900 font-mono">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 font-mono">
                 FAC-{String(factura.numero).padStart(5, "0")}
               </h1>
               <Badge variant={ESTADO_VARIANT[factura.estado] ?? "secondary"}>
@@ -177,30 +177,29 @@ export default function DetalleFacturaPage({ params }: { params: Promise<{ id: s
           </div>
         </div>
 
-        {/* Actions */}
         {!esAnulada && (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => window.open(`/dashboard/facturacion/${factura.id}/remito`, "_blank")}>
+          <div className="flex flex-wrap gap-2">
+            <Button className="min-h-11" variant="outline" onClick={() => window.open(`/dashboard/facturacion/${factura.id}/remito`, "_blank")}>
               <Printer className="h-4 w-4 mr-2" />
               Remito
             </Button>
             {tieneSaldo && (
               <Button
-                className="bg-green-600 hover:bg-green-700 text-white"
+                className="min-h-11 bg-green-600 hover:bg-green-700 text-white"
                 onClick={() => router.push(`/dashboard/cobranza?clienteId=${factura.cliente.id}`)}
               >
                 <Receipt className="h-4 w-4 mr-2" />
-                Cobrar en Cobranza
+                Cobrar
               </Button>
             )}
 
-            <Button variant="outline" onClick={() => abrirNotaCredito(false)} disabled={updating || factura.montoACobrar <= 0}>
+            <Button className="min-h-11" variant="outline" onClick={() => abrirNotaCredito(false)} disabled={updating || factura.montoACobrar <= 0}>
               <FileMinus2 className="h-4 w-4 mr-2" />
               Nota de crédito
             </Button>
             <Button
               variant="outline"
-              className="text-red-600 border-red-200 hover:bg-red-50"
+              className="min-h-11 text-red-600 border-red-200 hover:bg-red-50"
               onClick={() => abrirNotaCredito(true)}
               disabled={updating || factura.montoACobrar <= 0}
             >
@@ -217,7 +216,7 @@ export default function DetalleFacturaPage({ params }: { params: Promise<{ id: s
             <User className="h-4 w-4" /> Información del cliente
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-4 text-sm">
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
             <p className="text-gray-500 text-xs">Nombre</p>
             <p className="font-medium text-gray-900">{factura.cliente.nombre}</p>
@@ -248,8 +247,8 @@ export default function DetalleFacturaPage({ params }: { params: Promise<{ id: s
             <Package className="h-4 w-4" /> Detalle del pedido
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-0">
-          <table className="w-full text-sm">
+        <CardContent className="p-0 overflow-x-auto">
+          <table className="w-full text-sm min-w-[480px]">
             <thead>
               <tr className="border-b bg-gray-50">
                 <th className="text-left px-4 py-2 font-medium text-gray-600">Producto</th>
@@ -319,7 +318,7 @@ export default function DetalleFacturaPage({ params }: { params: Promise<{ id: s
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-4 gap-3 text-center text-sm">
+          <CardContent className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-sm">
             <div>
               <p className="text-gray-500 text-xs">Porcentaje</p>
               <p className="font-bold text-gray-900">{Math.round(factura.porcentajeArca * 10000) / 100}%</p>

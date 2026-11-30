@@ -346,45 +346,45 @@ export function ProduccionClient({ pedidosIniciales, alertasNoLeidas: alertasIni
   // Bloque de pedido reutilizable
   function PedidoCard({ pedido }: { pedido: PedidoProduccion }) {
     return (
-      <div className="border border-gray-100 rounded-lg p-3">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-start gap-2">
+      <div className="border border-gray-100 rounded-xl p-4">
+        <div className="flex flex-col gap-3 mb-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-3 min-w-0">
             <input
               type="checkbox"
               checked={seleccionados.has(pedido.id)}
               onChange={() => toggleSeleccionado(pedido.id)}
-              className="mt-1 h-4 w-4 accent-pink-600 no-print"
+              className="mt-1 h-5 w-5 accent-pink-600 no-print shrink-0"
             />
-            <div>
-            <p className="font-semibold text-gray-900">{pedido.cliente.nombre}</p>
-            {pedido.notas && (
-              <p className="text-xs text-amber-700 bg-amber-50 rounded px-1.5 py-0.5 mt-0.5 inline-block">
-                📝 {pedido.notas}
-              </p>
-            )}
-            <p className="text-xs text-gray-400 mt-0.5">{getRangoLabel(pedido.rangoHorario)}</p>
+            <div className="min-w-0">
+              <p className="font-semibold text-gray-900">{pedido.cliente.nombre}</p>
+              {pedido.notas && (
+                <p className="text-xs text-amber-700 bg-amber-50 rounded px-1.5 py-0.5 mt-0.5 inline-block">
+                  {pedido.notas}
+                </p>
+              )}
+              <p className="text-xs text-gray-400 mt-0.5">{getRangoLabel(pedido.rangoHorario)}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 no-print">
+          <div className="flex flex-wrap items-center gap-2 no-print">
             <Badge variant={pedido.estado === "EN_PRODUCCION" ? "info" : "warning"} className="text-xs">
               {pedido.estado === "EN_PRODUCCION" ? "En producción" : "Pendiente"}
             </Badge>
             <Button
               size="icon"
               variant="ghost"
-              className="h-7 w-7 text-gray-400 hover:text-gray-700"
+              className="min-h-11 min-w-11 text-gray-400 hover:text-gray-700"
               title="Imprimir este pedido"
               onClick={() => imprimirPedidosCliente([pedido], pedido.cliente.nombre)}
             >
-              <Printer className="h-3.5 w-3.5" />
+              <Printer className="h-4 w-4" />
             </Button>
             {pedido.estado === "PENDIENTE" && (
-              <Button size="sm" variant="outline" onClick={() => cambiarEstadoPedido(pedido.id, "EN_PRODUCCION")}>
+              <Button className="min-h-11 flex-1 sm:flex-none" size="sm" variant="outline" onClick={() => cambiarEstadoPedido(pedido.id, "EN_PRODUCCION")}>
                 Iniciar
               </Button>
             )}
             {pedido.estado === "EN_PRODUCCION" && (
-              <Button size="sm" variant="success" onClick={() => abrirHeladeraModal(pedido)}>
+              <Button className="min-h-11 flex-1 sm:flex-none" size="sm" variant="success" onClick={() => abrirHeladeraModal(pedido)}>
                 Listo en heladera
               </Button>
             )}
@@ -394,7 +394,7 @@ export function ProduccionClient({ pedidosIniciales, alertasNoLeidas: alertasIni
           {agruparItemsPorCategoria(pedido.items).map((grupo) => (
             <div key={grupo.categoria}>
               <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400 mb-1">{grupo.categoria}</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
                 {grupo.items.map((item) => (
                   <div key={item.id} className="flex items-center gap-2 text-sm">
                     <span className="font-bold text-pink-600 w-6 shrink-0">{item.cantidad}</span>
@@ -442,49 +442,50 @@ export function ProduccionClient({ pedidosIniciales, alertasNoLeidas: alertasIni
 
       {/* Navegación de fecha */}
       <Card className="no-print">
-        <CardContent className="py-3">
-          <div className="flex items-center gap-3">
-            <Button variant="outline" size="icon" onClick={() => navFecha(-1)}>
+        <CardContent className="py-3 space-y-3">
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="icon" className="min-h-11 min-w-11" onClick={() => navFecha(-1)}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <Input
               type="date"
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
-              className="w-44"
+              className="flex-1 min-h-11 sm:w-44 sm:flex-none"
             />
-            <Button variant="outline" size="icon" onClick={() => navFecha(1)}>
+            <Button variant="outline" size="icon" className="min-h-11 min-w-11" onClick={() => navFecha(1)}>
               <ChevronRight className="h-4 w-4" />
             </Button>
-            <div className="flex gap-2 ml-auto">
-              <Button size="sm" variant="outline" onClick={toggleTodos} className="no-print">
-                {seleccionados.size === pedidos.length && pedidos.length > 0 ? "Quitar selección" : "Seleccionar todos"}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" className="min-h-11 no-print" onClick={toggleTodos}>
+              {seleccionados.size === pedidos.length && pedidos.length > 0 ? "Quitar selección" : "Seleccionar todos"}
+            </Button>
+            {(["categoria", "horario", "cliente"] as const).map((v) => (
+              <Button
+                key={v}
+                size="sm"
+                className="min-h-11"
+                variant={vistaAgrupacion === v ? "default" : "outline"}
+                onClick={() => setVistaAgrupacion(v)}
+              >
+                {v === "horario" ? "Horario" : v === "cliente" ? "Cliente" : "Categoría"}
               </Button>
-              {(["categoria", "horario", "cliente"] as const).map((v) => (
-                <Button
-                  key={v}
-                  size="sm"
-                  variant={vistaAgrupacion === v ? "default" : "outline"}
-                  onClick={() => setVistaAgrupacion(v)}
-                >
-                  {v === "horario" ? "Por horario" : v === "cliente" ? "Por cliente" : "Por categoría"}
-                </Button>
-              ))}
-            </div>
+            ))}
           </div>
         </CardContent>
       </Card>
 
       {seleccionados.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 no-print">
-          <span className="text-sm font-medium text-pink-800">{seleccionados.size} seleccionados</span>
-          <Button size="sm" variant="outline" disabled={entregando} onClick={() => ejecutarMasivo("EN_PRODUCCION", { fechaProduccion: fecha })}>
+        <div className="sticky bottom-20 md:bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-pink-200 bg-pink-50 px-4 py-3 no-print">
+          <span className="text-sm font-medium text-pink-800 w-full sm:w-auto">{seleccionados.size} seleccionados</span>
+          <Button className="min-h-11" size="sm" variant="outline" disabled={entregando} onClick={() => ejecutarMasivo("EN_PRODUCCION", { fechaProduccion: fecha })}>
             Iniciar producción
           </Button>
-          <Button size="sm" variant="success" disabled={entregando} onClick={abrirHeladeraMasivo}>
+          <Button className="min-h-11" size="sm" variant="success" disabled={entregando} onClick={abrirHeladeraMasivo}>
             Listo en heladera
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setSeleccionados(new Set())}>Limpiar</Button>
+          <Button className="min-h-11" size="sm" variant="ghost" onClick={() => setSeleccionados(new Set())}>Limpiar</Button>
         </div>
       )}
 

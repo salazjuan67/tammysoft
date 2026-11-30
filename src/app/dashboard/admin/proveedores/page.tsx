@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { formatCurrency } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { Plus, CreditCard, Wallet } from "lucide-react";
+import { DesktopOnlyTable, MobileCardList, MobileEntityCard } from "@/components/mobile/MobileEntityCard";
 
 interface Proveedor {
   id: string;
@@ -98,12 +99,12 @@ export default function ProveedoresPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Proveedores</h1>
           <p className="text-gray-500 text-sm">Deuda total: <span className="font-bold text-red-600">{formatCurrency(deudaTotal)}</span></p>
         </div>
-        <Button onClick={() => { setNombre(""); setContacto(""); setEmail(""); setTelefono(""); setShowFormProv(true); }}>
+        <Button className="min-h-11" onClick={() => { setNombre(""); setContacto(""); setEmail(""); setTelefono(""); setShowFormProv(true); }}>
           <Plus className="h-4 w-4" /> Nuevo proveedor
         </Button>
       </div>
@@ -115,46 +116,77 @@ export default function ProveedoresPage() {
           ) : proveedores.length === 0 ? (
             <div className="py-12 text-center text-gray-500">Sin proveedores</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b bg-gray-50">
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">Contacto</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">Deuda actual</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {proveedores.map((p) => (
-                    <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium text-gray-900">{p.nombre}</td>
-                      <td className="px-4 py-3 text-gray-600 text-xs">
+            <>
+              <MobileCardList className="p-3">
+                {proveedores.map((p) => (
+                  <MobileEntityCard
+                    key={`m-${p.id}`}
+                    title={p.nombre}
+                    badge={<span className="font-bold text-red-600 text-sm">{formatCurrency(Number(p.deudaActual))}</span>}
+                    meta={
+                      <>
                         {p.contacto && <div>{p.contacto}</div>}
                         {p.email && <div>{p.email}</div>}
                         {p.telefono && <div>{p.telefono}</div>}
-                      </td>
-                      <td className="px-4 py-3 text-right font-bold text-red-600">
-                        {formatCurrency(Number(p.deudaActual))}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setProvSeleccionado(p);
-                            setMontoPago(""); setConcepto("");
-                            setShowFormPago(true);
-                          }}
-                        >
-                          <Plus className="h-3 w-3" /> Registrar pago
-                        </Button>
-                      </td>
+                      </>
+                    }
+                    actions={
+                      <Button
+                        className="min-h-11 w-full"
+                        variant="outline"
+                        onClick={() => {
+                          setProvSeleccionado(p);
+                          setMontoPago(""); setConcepto("");
+                          setShowFormPago(true);
+                        }}
+                      >
+                        <Plus className="h-3 w-3" /> Registrar pago
+                      </Button>
+                    }
+                  />
+                ))}
+              </MobileCardList>
+              <DesktopOnlyTable>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-gray-50">
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre</th>
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Contacto</th>
+                      <th className="text-right px-4 py-3 font-medium text-gray-600">Deuda actual</th>
+                      <th className="text-right px-4 py-3 font-medium text-gray-600">Acciones</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {proveedores.map((p) => (
+                      <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50">
+                        <td className="px-4 py-3 font-medium text-gray-900">{p.nombre}</td>
+                        <td className="px-4 py-3 text-gray-600 text-xs">
+                          {p.contacto && <div>{p.contacto}</div>}
+                          {p.email && <div>{p.email}</div>}
+                          {p.telefono && <div>{p.telefono}</div>}
+                        </td>
+                        <td className="px-4 py-3 text-right font-bold text-red-600">
+                          {formatCurrency(Number(p.deudaActual))}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setProvSeleccionado(p);
+                              setMontoPago(""); setConcepto("");
+                              setShowFormPago(true);
+                            }}
+                          >
+                            <Plus className="h-3 w-3" /> Registrar pago
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </DesktopOnlyTable>
+            </>
           )}
         </CardContent>
       </Card>

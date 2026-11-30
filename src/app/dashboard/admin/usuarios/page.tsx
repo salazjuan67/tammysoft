@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Edit2, Mail, Loader2 } from "lucide-react";
+import { DesktopOnlyTable, MobileCardList, MobileEntityCard } from "@/components/mobile/MobileEntityCard";
 
 interface UsuarioSimple {
   id: string;
@@ -113,9 +114,9 @@ export default function UsuariosPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Usuarios</h1>
-        <Button onClick={abrirNuevo}><Plus className="h-4 w-4" /> Nuevo usuario</Button>
+        <Button className="min-h-11" onClick={abrirNuevo}><Plus className="h-4 w-4" /> Nuevo usuario</Button>
       </div>
 
       <Card>
@@ -123,52 +124,85 @@ export default function UsuariosPage() {
           {loading ? (
             <div className="py-12 text-center text-gray-500">Cargando...</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b bg-gray-50">
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">Email</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">Teléfono</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">Rol</th>
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">Estado</th>
-                    <th className="text-right px-4 py-3 font-medium text-gray-600">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {usuarios.map((u) => (
-                    <tr key={u.id} className="border-b border-gray-50 hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium text-gray-900">{u.nombre}</td>
-                      <td className="px-4 py-3 text-gray-600">{u.email}</td>
-                      <td className="px-4 py-3 text-gray-600">{u.telefono || "—"}</td>
-                      <td className="px-4 py-3">{ROL_BADGE[u.rol] ?? u.rol}</td>
-                      <td className="px-4 py-3">
-                        <Badge variant={u.activo ? "success" : "secondary"}>{u.activo ? "Activo" : "Inactivo"}</Badge>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Enviar mail de recuperación de contraseña"
-                            onClick={() => enviarMailRecuperacion(u)}
-                            disabled={enviandoMail === u.id || !u.activo}
-                          >
-                            {enviandoMail === u.id
-                              ? <Loader2 className="h-4 w-4 animate-spin" />
-                              : <Mail className="h-4 w-4 text-pink-500" />
-                            }
-                          </Button>
-                          <Button variant="ghost" size="icon" title="Editar usuario" onClick={() => abrirEditar(u)}>
-                            <Edit2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </td>
+            <>
+              <MobileCardList className="p-3">
+                {usuarios.map((u) => (
+                  <MobileEntityCard
+                    key={`m-${u.id}`}
+                    title={u.nombre}
+                    badge={<Badge variant={u.activo ? "success" : "secondary"}>{u.activo ? "Activo" : "Inactivo"}</Badge>}
+                    meta={
+                      <>
+                        <div>{u.email}</div>
+                        {u.telefono && <div>{u.telefono}</div>}
+                        <div>{ROL_LABELS[u.rol] ?? u.rol}</div>
+                      </>
+                    }
+                    actions={
+                      <>
+                        <Button
+                          variant="outline"
+                          className="min-h-11"
+                          onClick={() => enviarMailRecuperacion(u)}
+                          disabled={enviandoMail === u.id || !u.activo}
+                        >
+                          {enviandoMail === u.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+                        </Button>
+                        <Button variant="outline" className="min-h-11 flex-1" onClick={() => abrirEditar(u)}>
+                          <Edit2 className="h-4 w-4" /> Editar
+                        </Button>
+                      </>
+                    }
+                  />
+                ))}
+              </MobileCardList>
+              <DesktopOnlyTable>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-gray-50">
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre</th>
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Email</th>
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Teléfono</th>
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Rol</th>
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Estado</th>
+                      <th className="text-right px-4 py-3 font-medium text-gray-600">Acciones</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {usuarios.map((u) => (
+                      <tr key={u.id} className="border-b border-gray-50 hover:bg-gray-50">
+                        <td className="px-4 py-3 font-medium text-gray-900">{u.nombre}</td>
+                        <td className="px-4 py-3 text-gray-600">{u.email}</td>
+                        <td className="px-4 py-3 text-gray-600">{u.telefono || "—"}</td>
+                        <td className="px-4 py-3">{ROL_BADGE[u.rol] ?? u.rol}</td>
+                        <td className="px-4 py-3">
+                          <Badge variant={u.activo ? "success" : "secondary"}>{u.activo ? "Activo" : "Inactivo"}</Badge>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Enviar mail de recuperación de contraseña"
+                              onClick={() => enviarMailRecuperacion(u)}
+                              disabled={enviandoMail === u.id || !u.activo}
+                            >
+                              {enviandoMail === u.id
+                                ? <Loader2 className="h-4 w-4 animate-spin" />
+                                : <Mail className="h-4 w-4 text-pink-500" />
+                              }
+                            </Button>
+                            <Button variant="ghost" size="icon" title="Editar usuario" onClick={() => abrirEditar(u)}>
+                              <Edit2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </DesktopOnlyTable>
+            </>
           )}
         </CardContent>
       </Card>

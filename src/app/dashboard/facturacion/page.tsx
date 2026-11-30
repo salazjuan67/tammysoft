@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { FileText, Search, ChevronLeft, ChevronRight, Printer, Copy, CheckCircle2, X } from "lucide-react";
+import { DesktopOnlyTable, MobileCardList, MobileEntityCard } from "@/components/mobile/MobileEntityCard";
 
 interface ImporteArca {
   total: number;
@@ -315,7 +316,56 @@ export default function FacturacionPage() {
           ) : facturas.length === 0 ? (
             <div className="py-12 text-center text-gray-400 text-sm">No hay facturas con los filtros seleccionados</div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <MobileCardList className="p-3">
+              {facturas.map((f) => {
+                const anulada = f.estado === "ANULADA";
+                return (
+                  <MobileEntityCard
+                    key={`m-${f.id}`}
+                    title={`FAC-${String(f.numero).padStart(5, "0")} · ${f.cliente.nombre}`}
+                    badge={
+                      <Badge variant={ESTADO_VARIANT[f.estado] ?? "secondary"}>
+                        {ESTADO_LABELS[f.estado] ?? f.estado}
+                      </Badge>
+                    }
+                    meta={
+                      <>
+                        <div>{formatDate(f.fecha)}</div>
+                        <div>
+                          Total {formatCurrency(f.montoACobrar ?? Number(f.montoTotal))}
+                          {f.saldoPendiente > 0 && (
+                            <span className="text-red-600"> · Saldo {formatCurrency(f.saldoPendiente)}</span>
+                          )}
+                        </div>
+                        {f.facturadoArca && <div className="text-green-700">ARCA {f.comprobanteArca}</div>}
+                      </>
+                    }
+                    actions={
+                      <>
+                        <Button className="min-h-11 flex-1" variant="outline" onClick={() => router.push(`/dashboard/facturacion/${f.id}`)}>
+                          Ver
+                        </Button>
+                        <Button className="min-h-11" variant="outline" onClick={() => imprimirRemito(f)}>
+                          <Printer className="h-4 w-4" />
+                        </Button>
+                        {!anulada && !f.facturadoArca && f.arca.total > 0 && (
+                          <Button
+                            className="min-h-11"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => { setMarcarArca(f); setComprobante(""); }}
+                          >
+                            <CheckCircle2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </>
+                    }
+                  />
+                );
+              })}
+            </MobileCardList>
+            <DesktopOnlyTable>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-gray-50">
@@ -479,12 +529,13 @@ export default function FacturacionPage() {
                   </tr>
                 </tfoot>
               </table>
-            </div>
+            </DesktopOnlyTable>
+            </>
           )}
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t">
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-t">
               <p className="text-sm text-gray-500">
                 Página {page} de {totalPages} ({total} facturas)
               </p>
@@ -492,6 +543,7 @@ export default function FacturacionPage() {
                 <Button
                   size="sm"
                   variant="outline"
+                  className="min-h-11 min-w-11"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
                 >
@@ -500,6 +552,7 @@ export default function FacturacionPage() {
                 <Button
                   size="sm"
                   variant="outline"
+                  className="min-h-11 min-w-11"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >

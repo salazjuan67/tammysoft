@@ -32,9 +32,17 @@ body {
   background: #94a3b8;
 }
 
+/* Safe area for mobile bottom nav */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* Print styles */
 @media print {
   .no-print {
+    display: none !important;
+  }
+  .safe-bottom {
     display: none !important;
   }
 }

@@ -12,6 +12,7 @@ import { formatCurrency, formatDate, getRangoLabel, puedeEditarPedido } from "@/
 import { toast } from "@/hooks/use-toast";
 import { Plus, Search, Eye, Edit2, Trash2, ChevronLeft, ChevronRight, X, Printer, PackageCheck, Undo2 } from "lucide-react";
 import { FormularioPedido } from "@/components/forms/formulario-pedido";
+import { MobileCardList, MobileEntityCard, DesktopOnlyTable } from "@/components/mobile/MobileEntityCard";
 import { useReactToPrint } from "react-to-print";
 import type { Cliente, Categoria, Producto } from "@/types";
 
@@ -294,12 +295,12 @@ export function PedidosClient({ clientes, categorias, userRol }: PedidosClientPr
               : `${total} pedidos en total`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => handlePrintLista()}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" className="min-h-11" onClick={() => handlePrintLista()}>
             <Printer className="h-4 w-4" />
-            Imprimir lista
+            <span className="hidden xs:inline sm:inline">Imprimir</span>
           </Button>
-          <Button onClick={() => { setPedidoEditar(null); setShowForm(true); }}>
+          <Button className="min-h-11 flex-1 sm:flex-none" onClick={() => { setPedidoEditar(null); setShowForm(true); }}>
             <Plus className="h-4 w-4" />
             Nuevo pedido
           </Button>
@@ -354,16 +355,16 @@ export function PedidosClient({ clientes, categorias, userRol }: PedidosClientPr
                 <Label className="text-sm text-gray-600 whitespace-nowrap">Desde</Label>
                 <Input
                   type="date"
-                  className="w-40"
+                  className="w-full min-w-0 sm:w-40 min-h-11"
                   value={fechaDesde}
                   onChange={(e) => { setFechaDesde(e.target.value); setPage(1); }}
                 />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-1 sm:flex-none">
                 <Label className="text-sm text-gray-600 whitespace-nowrap">Hasta</Label>
                 <Input
                   type="date"
-                  className="w-40"
+                  className="w-full min-w-0 sm:w-40 min-h-11"
                   value={fechaHasta}
                   onChange={(e) => { setFechaHasta(e.target.value); setPage(1); }}
                 />
@@ -416,24 +417,100 @@ export function PedidosClient({ clientes, categorias, userRol }: PedidosClientPr
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div>
               {esAdmin && seleccionados.size > 0 && (
-                <div className="flex flex-wrap items-center gap-2 border-b border-pink-100 bg-pink-50 px-4 py-2 print:hidden">
-                  <span className="text-sm font-medium text-pink-800">{seleccionados.size} seleccionados</span>
-                  <Button size="sm" variant="outline" disabled={accionMasiva} onClick={() => { setFechaProdSeleccionada(getHoy()); setProdModal({ pedidoIds: [...seleccionados] }); }}>
+                <div className="sticky bottom-20 md:bottom-0 z-10 flex flex-wrap items-center gap-2 border-b border-pink-100 bg-pink-50 px-4 py-3 print:hidden">
+                  <span className="text-sm font-medium text-pink-800 w-full sm:w-auto">{seleccionados.size} seleccionados</span>
+                  <Button className="min-h-11" size="sm" variant="outline" disabled={accionMasiva} onClick={() => { setFechaProdSeleccionada(getHoy()); setProdModal({ pedidoIds: [...seleccionados] }); }}>
                     Enviar a producción
                   </Button>
-                  <Button size="sm" variant="outline" disabled={accionMasiva} onClick={() => ejecutarMasivo("ENTREGADO")}>
+                  <Button className="min-h-11" size="sm" variant="outline" disabled={accionMasiva} onClick={() => ejecutarMasivo("ENTREGADO")}>
                     Entregar
                   </Button>
-                  <Button size="sm" variant="outline" className="text-red-600" disabled={accionMasiva} onClick={() => {
+                  <Button size="sm" variant="outline" className="text-red-600 min-h-11" disabled={accionMasiva} onClick={() => {
                     if (confirm(`¿Cancelar ${seleccionados.size} pedido${seleccionados.size !== 1 ? "s" : ""}?`)) ejecutarMasivo("CANCELADO");
                   }}>
                     Cancelar
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setSeleccionados(new Set())}>Limpiar</Button>
+                  <Button className="min-h-11" size="sm" variant="ghost" onClick={() => setSeleccionados(new Set())}>Limpiar</Button>
                 </div>
               )}
+
+              {/* Mobile cards */}
+              <MobileCardList className="p-3 print:hidden">
+                {esAdmin && (
+                  <label className="flex items-center gap-3 text-sm text-gray-600 px-1 pb-1">
+                    <input type="checkbox" checked={todosSeleccionados} onChange={toggleTodos} className="h-5 w-5 accent-pink-600" />
+                    Seleccionar todos
+                  </label>
+                )}
+                {filteredPedidos.map((pedido) => {
+                  const puedeEditar = puedeEditarPedido(new Date(pedido.fechaEntrega), new Date(pedido.createdAt));
+                  const esCancelado = pedido.estado === "CANCELADO";
+                  const esEntregado = pedido.estado === "ENTREGADO";
+                  const totalPostres = (pedido.items ?? []).reduce((s, i) => s + i.cantidad, 0);
+                  return (
+                    <MobileEntityCard
+                      key={`m-${pedido.id}`}
+                      title={pedido.cliente.nombre}
+                      badge={estadoBadge[pedido.estado]}
+                      meta={
+                        <>
+                          <div>{formatDate(pedido.fechaEntrega)} · {getRangoLabel(pedido.rangoHorario)}</div>
+                          <div>{totalPostres} postres · {formatCurrency(Number(pedido.montoTotal))}</div>
+                          {pedido.notas && <div className="text-amber-700">{pedido.notas}</div>}
+                        </>
+                      }
+                      actions={
+                        <>
+                          {esAdmin && !esCancelado && !esEntregado && (
+                            <label className="flex items-center gap-2 mr-auto">
+                              <input
+                                type="checkbox"
+                                checked={seleccionados.has(pedido.id)}
+                                onChange={() => toggleSeleccionado(pedido.id)}
+                                className="h-5 w-5 accent-pink-600"
+                              />
+                            </label>
+                          )}
+                          {esAdmin && !esCancelado && !esEntregado ? (
+                            <Select value={pedido.estado} onValueChange={(v) => iniciarCambioEstado(pedido.id, v)}>
+                              <SelectTrigger className="min-h-11 flex-1 text-sm">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {ESTADOS_DISPONIBLES.filter((e) => e.value !== "CANCELADO").map((e) => (
+                                  <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          ) : null}
+                          <Button variant="outline" className="min-h-11" onClick={() => verDetallePedido(pedido.id)}>
+                            <Eye className="h-4 w-4" /> Ver
+                          </Button>
+                          {esAdmin && esEntregado && !pedido.fechaRetiro && (
+                            <Button className="min-h-11 text-emerald-700" variant="outline" disabled={cambiandoEstado} onClick={() => marcarRetiro(pedido.id, true)}>
+                              <PackageCheck className="h-4 w-4" /> Retiro
+                            </Button>
+                          )}
+                          {!esCancelado && !esEntregado && (puedeEditarSiempre || puedeEditar) && (
+                            <Button variant="outline" className="min-h-11" onClick={() => { setPedidoEditar(pedido.id); setShowForm(true); }}>
+                              <Edit2 className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {!esCancelado && !esEntregado && (puedeEditarSiempre || puedeEditar) && (
+                            <Button variant="outline" className="min-h-11 text-red-500" onClick={() => cancelarPedido(pedido.id)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </>
+                      }
+                    />
+                  );
+                })}
+              </MobileCardList>
+
+              <DesktopOnlyTable className="print:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50">
@@ -593,20 +670,21 @@ export function PedidosClient({ clientes, categorias, userRol }: PedidosClientPr
                   })}
                 </tbody>
               </table>
+              </DesktopOnlyTable>
             </div>
           )}
 
           {/* Paginación */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100 print:hidden">
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-gray-100 print:hidden">
               <p className="text-sm text-gray-500">
                 Página {page} de {totalPages} ({total} pedidos)
               </p>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage(p => p - 1)}>
+                <Button variant="outline" className="min-h-11 min-w-11" size="sm" disabled={page === 1} onClick={() => setPage(p => p - 1)}>
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <Button variant="outline" size="sm" disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>
+                <Button variant="outline" className="min-h-11 min-w-11" size="sm" disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>

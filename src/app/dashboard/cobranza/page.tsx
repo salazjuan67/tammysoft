@@ -12,6 +12,7 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { DollarSign, CreditCard, Wallet, TrendingDown, Plus, Search, ChevronDown, ChevronUp, Receipt, Pencil, Trash2 } from "lucide-react";
 import ResumenDineroDisponible from "@/components/dashboard/ResumenDineroDisponible";
+import { DesktopOnlyTable, MobileCardList, MobileEntityCard } from "@/components/mobile/MobileEntityCard";
 
 interface ResumenFinanciero {
   totalEfectivo: number;
@@ -468,7 +469,31 @@ export default function CobranzaPage() {
                 <p className="font-medium text-green-600">✓ Sin deudas pendientes</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+              <MobileCardList className="p-3">
+                {deudas.map((cliente) => (
+                  <MobileEntityCard
+                    key={`m-${cliente.id}`}
+                    title={cliente.nombre}
+                    badge={<span className="font-bold text-red-600 text-sm">{formatCurrency(cliente.deuda)}</span>}
+                    meta={
+                      <>
+                        <div>{cliente.cantidadFacturas} factura{cliente.cantidadFacturas !== 1 ? "s" : ""}</div>
+                        {cliente.fechaEntregaMasAntigua && (
+                          <div>Entrega: {formatDate(cliente.fechaEntregaMasAntigua)}</div>
+                        )}
+                      </>
+                    }
+                    actions={
+                      <Button className="min-h-11 w-full" onClick={() => abrirDetalle(cliente)}>
+                        <Receipt className="h-4 w-4" />
+                        Ver cuenta
+                      </Button>
+                    }
+                  />
+                ))}
+              </MobileCardList>
+              <DesktopOnlyTable>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-100 bg-gray-50">
@@ -506,7 +531,8 @@ export default function CobranzaPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </DesktopOnlyTable>
+              </>
             )}
           </CardContent>
         </Card>
@@ -526,7 +552,7 @@ export default function CobranzaPage() {
           ) : (
             <div className="space-y-3">
               {/* Totales del cliente */}
-              <div className="grid grid-cols-3 gap-3 bg-gray-50 rounded-xl p-3 text-center text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 rounded-xl p-3 text-center text-sm">
                 <div>
                   <p className="text-gray-500 text-xs">Total facturado</p>
                   <p className="font-bold text-gray-900">{formatCurrency(facturasDetalle.reduce((s, f) => s + f.montoTotal, 0))}</p>
@@ -545,52 +571,49 @@ export default function CobranzaPage() {
               {facturasDetalle.map((factura) => (
                 <div key={factura.id} className="border border-gray-200 rounded-xl overflow-hidden">
                   {/* Encabezado factura */}
-                  <div className="bg-white px-4 py-3 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <div>
-                        <p className="font-semibold text-sm text-gray-900">Factura #{factura.numero}</p>
-                        <p className="text-xs text-gray-400">
-                          {formatDate(factura.fecha)}
-                          {factura.pedido && ` · Entrega: ${formatDate(factura.pedido.fechaEntrega)}`}
-                        </p>
-                        <div className="flex flex-wrap gap-1 mt-1">
-                          {Number(factura.tasaIva) > 0 && (
-                            <Badge variant="info" className="text-xs">IVA {Math.round(Number(factura.tasaIva) * 100)}%</Badge>
-                          )}
-                          {factura.facturadoArca && (
-                            <Badge variant="success" className="text-xs font-mono">
-                              ARCA {factura.comprobanteArca}
-                            </Badge>
-                          )}
-                          {!!factura.ivaArcaAdicional && factura.ivaArcaAdicional > 0 && (
-                            <Badge variant="warning" className="text-xs">
-                              +IVA ARCA {formatCurrency(factura.ivaArcaAdicional)}
-                            </Badge>
-                          )}
-                          {!!factura.totalCreditos && factura.totalCreditos > 0 && (
-                            <Badge variant="secondary" className="text-xs">
-                              NC −{formatCurrency(factura.totalCreditos)}
-                            </Badge>
-                          )}
-                        </div>
+                  <div className="bg-white px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-gray-900">Factura #{factura.numero}</p>
+                      <p className="text-xs text-gray-400">
+                        {formatDate(factura.fecha)}
+                        {factura.pedido && ` · Entrega: ${formatDate(factura.pedido.fechaEntrega)}`}
+                      </p>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {Number(factura.tasaIva) > 0 && (
+                          <Badge variant="info" className="text-xs">IVA {Math.round(Number(factura.tasaIva) * 100)}%</Badge>
+                        )}
+                        {factura.facturadoArca && (
+                          <Badge variant="success" className="text-xs font-mono">
+                            ARCA {factura.comprobanteArca}
+                          </Badge>
+                        )}
+                        {!!factura.ivaArcaAdicional && factura.ivaArcaAdicional > 0 && (
+                          <Badge variant="warning" className="text-xs">
+                            +IVA ARCA {formatCurrency(factura.ivaArcaAdicional)}
+                          </Badge>
+                        )}
+                        {!!factura.totalCreditos && factura.totalCreditos > 0 && (
+                          <Badge variant="secondary" className="text-xs">
+                            NC −{formatCurrency(factura.totalCreditos)}
+                          </Badge>
+                        )}
                       </div>
                     </div>
 
-                    {/* Montos */}
-                    <div className="text-right text-sm shrink-0">
+                    <div className="text-sm sm:text-right">
                       <p className="text-gray-500 text-xs">Base: {formatCurrency(factura.montoTotal)}</p>
                       <p className="text-gray-700 text-xs">A cobrar: {formatCurrency(factura.montoACobrar ?? factura.montoTotal)}</p>
                       <p className="text-green-600 text-xs">Cobrado: {formatCurrency(factura.totalPagado)}</p>
                       <p className="font-bold text-red-600">Debe: {formatCurrency(factura.saldoPendiente)}</p>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
-                      <Button size="sm" onClick={() => abrirPagoModal(factura)} disabled={factura.saldoPendiente <= 0}>
+                    <div className="flex items-center gap-2">
+                      <Button className="min-h-11 flex-1 sm:flex-none" size="sm" onClick={() => abrirPagoModal(factura)} disabled={factura.saldoPendiente <= 0}>
                         <Plus className="h-3 w-3" />
                         Cobrar
                       </Button>
                       <button
-                        className="p-1 text-gray-400 hover:text-gray-600"
+                        className="min-h-11 min-w-11 flex items-center justify-center text-gray-400 hover:text-gray-600"
                         onClick={() => setExpandedFactura(expandedFactura === factura.id ? null : factura.id)}
                       >
                         {expandedFactura === factura.id ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
