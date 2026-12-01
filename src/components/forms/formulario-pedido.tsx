@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatCurrency, formatDate, RANGOS_HORARIO, getRangoLabel } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
-import { Search, X, Minus, Plus, Eye, Copy, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { Search, X, Minus, Plus, Eye, Copy, ChevronsLeft, ChevronsRight, ChevronDown, ChevronUp, Maximize2, List } from "lucide-react";
 import type { Cliente, Categoria, Producto } from "@/types";
 
 interface CategoriaConProductos extends Categoria {
@@ -75,6 +75,10 @@ export function FormularioPedido({
   const resumenAnchoRef = useRef(640);
   const RESUMEN_MIN = 520;
   const RESUMEN_MAX = 1200;
+  /** Datos de cliente/fecha colapsados para dar prioridad al pedido */
+  const [datosClienteAbiertos, setDatosClienteAbiertos] = useState(true);
+  /** En mobile: ver catálogo o maximizar resumen */
+  const [panelMovil, setPanelMovil] = useState<"productos" | "resumen">("productos");
 
   useEffect(() => {
     const saved = Number(localStorage.getItem("tammy.pedido.resumenAncho"));
@@ -144,6 +148,11 @@ export function FormularioPedido({
               subtotal: Number(item.subtotal),
             }))
           );
+          // Priorizar productos/resumen al editar
+          setDatosClienteAbiertos(false);
+          if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
+            setPanelMovil("resumen");
+          }
         }
       } finally {
         setCargando(false);
@@ -323,66 +332,126 @@ export function FormularioPedido({
 
   if (cargando) return <div className="py-8 text-center text-gray-500">Cargando pedido...</div>;
 
+  const clienteNombre = clientes.find((c) => c.id === clienteId)?.nombre;
+  const resumenDatosCliente = [
+    clienteNombre,
+    fechaEntrega ? formatDate(fechaEntrega) : null,
+    rangoHorario !== "SIN_ESPECIFICAR" ? getRangoLabel(rangoHorario) : null,
+    notas || null,
+  ].filter(Boolean).join(" · ");
+
   return (
     <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
-        {userRol !== "CLIENTE" && (
-          <div className="space-y-1">
-            <Label className="text-xs">Cliente *</Label>
-            <Select value={clienteId || undefined} onValueChange={(v) => { setClienteId(v); setShowHistorial(false); setPreviewPedido(null); }}>
-              <SelectTrigger className="h-9">
-                <SelectValue placeholder="Seleccionar cliente..." />
-              </SelectTrigger>
-              <SelectContent>
-                {clientes.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>{c.nombre}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+      {/* Datos de cliente: colapsables para priorizar productos/resumen */}
+      <div className="shrink-0 rounded-xl border border-gray-200 bg-white overflow-hidden">
+        <button
+          type="button"
+          className="flex w-full items-center gap-2 px-3 py-2.5 text-left min-h-11"
+          onClick={() => setDatosClienteAbiertos((v) => !v)}
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Datos del pedido</p>
+            <p className="truncate text-sm text-gray-900">
+              {resumenDatosCliente || "Cliente, fecha y horario"}
+            </p>
+          </div>
+          {datosClienteAbiertos ? <ChevronUp className="h-4 w-4 text-gray-500 shrink-0" /> : <ChevronDown className="h-4 w-4 text-gray-500 shrink-0" />}
+        </button>
+        {datosClienteAbiertos && (
+          <div className="grid grid-cols-2 gap-3 border-t border-gray-100 p-3 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
+            {userRol !== "CLIENTE" && (
+              <div className="space-y-1 col-span-2 sm:col-span-1">
+                <Label className="text-xs">Cliente *</Label>
+                <Select value={clienteId || undefined} onValueChange={(v) => { setClienteId(v); setShowHistorial(false); setPreviewPedido(null); }}>
+                  <SelectTrigger className="h-10 min-h-10">
+                    <SelectValue placeholder="Seleccionar cliente..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {clientes.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>{c.nombre}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            <div className="space-y-1 col-span-2 lg:col-span-1">
+              <Label className="text-xs">Notas / cliente final</Label>
+              <Input
+                className="h-10"
+                placeholder="Nombre del cliente final..."
+                value={notas}
+                onChange={(e) => setNotas(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Fecha de entrega *</Label>
+              <Input
+                type="date"
+                className="h-10"
+                value={fechaEntrega}
+                onChange={(e) => setFechaEntrega(e.target.value)}
+                min={new Date().toISOString().split("T")[0]}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Rango horario</Label>
+              <Select value={rangoHorario} onValueChange={setRangoHorario}>
+                <SelectTrigger className="h-10 min-h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(RANGOS_HORARIO).map(([key, label]) => (
+                    <SelectItem key={key} value={key}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {!pedidoId && userRol !== "CLIENTE" && (
+              <div className="space-y-1 col-span-2 sm:col-span-1">
+                <Label className="text-xs invisible">Repetir</Label>
+                <Button type="button" variant="outline" className="h-10 w-full" onClick={abrirHistorial} disabled={!clienteId}>
+                  <Copy className="h-4 w-4" />
+                  Repetir
+                </Button>
+              </div>
+            )}
+            {(clienteId || fechaEntrega) && (
+              <div className="col-span-2 lg:col-span-full">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="h-10 w-full"
+                  onClick={() => setDatosClienteAbiertos(false)}
+                >
+                  Listo — ver productos
+                </Button>
+              </div>
+            )}
           </div>
         )}
-        <div className="space-y-1 col-span-2 lg:col-span-1">
-          <Label className="text-xs">Notas / cliente final</Label>
-          <Input
-            className="h-9"
-            placeholder="Nombre del cliente final..."
-            value={notas}
-            onChange={(e) => setNotas(e.target.value)}
-          />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">Fecha de entrega *</Label>
-          <Input
-            type="date"
-            className="h-9"
-            value={fechaEntrega}
-            onChange={(e) => setFechaEntrega(e.target.value)}
-            min={new Date().toISOString().split("T")[0]}
-            required
-          />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">Rango horario</Label>
-          <Select value={rangoHorario} onValueChange={setRangoHorario}>
-            <SelectTrigger className="h-9">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(RANGOS_HORARIO).map(([key, label]) => (
-                <SelectItem key={key} value={key}>{label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        {!pedidoId && userRol !== "CLIENTE" && (
-          <div className="space-y-1">
-            <Label className="text-xs invisible">Repetir</Label>
-            <Button type="button" variant="outline" className="h-9 w-full" onClick={abrirHistorial} disabled={!clienteId}>
-              <Copy className="h-4 w-4" />
-              Repetir
-            </Button>
-          </div>
-        )}
+      </div>
+
+      {/* Toggle mobile: productos <-> resumen maximizado */}
+      <div className="flex shrink-0 gap-2 lg:hidden">
+        <Button
+          type="button"
+          variant={panelMovil === "productos" ? "default" : "outline"}
+          className="min-h-11 flex-1"
+          onClick={() => setPanelMovil("productos")}
+        >
+          <List className="h-4 w-4" />
+          Productos
+        </Button>
+        <Button
+          type="button"
+          variant={panelMovil === "resumen" ? "default" : "outline"}
+          className="min-h-11 flex-1"
+          onClick={() => setPanelMovil("resumen")}
+        >
+          <Maximize2 className="h-4 w-4" />
+          Resumen{items.length > 0 ? ` (${cantidadTotal})` : ""}
+        </Button>
       </div>
 
       <div
@@ -390,7 +459,7 @@ export function FormularioPedido({
         style={{ ["--resumen-ancho" as string]: `${resumenAncho}px` }}
       >
         {showHistorial ? (
-          <div className="flex min-h-0 flex-col gap-2 rounded-lg border border-pink-200 bg-white p-3">
+          <div className={`min-h-0 flex-col gap-2 rounded-lg border border-pink-200 bg-white p-3 ${panelMovil === "productos" ? "flex" : "hidden lg:flex"}`}>
             <div className="flex items-center justify-between gap-2">
               <h4 className="text-sm font-semibold text-gray-800">Historial de pedidos</h4>
               <Button type="button" variant="ghost" size="sm" onClick={() => { setShowHistorial(false); setPreviewPedido(null); }}>Cerrar</Button>
@@ -430,12 +499,12 @@ export function FormularioPedido({
             </div>
           </div>
         ) : (
-        <div className="flex min-h-0 flex-col gap-2">
+        <div className={`min-h-0 flex-col gap-2 ${panelMovil === "productos" ? "flex" : "hidden lg:flex"}`}>
           <div className="relative shrink-0">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <Input
               placeholder="Buscar postre o categoría..."
-              className="h-9 pl-9"
+              className="h-10 pl-9"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
             />
@@ -506,7 +575,7 @@ export function FormularioPedido({
         </div>
         )}
 
-        <div className="relative flex min-h-0 flex-col rounded-lg border border-gray-200 bg-gray-50 p-3">
+        <div className={`relative min-h-0 flex-col rounded-lg border border-gray-200 bg-gray-50 p-3 ${panelMovil === "resumen" ? "flex" : "hidden lg:flex"}`}>
           <button
             type="button"
             onMouseDown={iniciarResize}
@@ -522,13 +591,23 @@ export function FormularioPedido({
                 ? previewPedido
                   ? `Preview · ${formatDate(previewPedido.fechaEntrega)}${previewPedido.notas ? ` · ${previewPedido.notas}` : ""}`
                   : "Preview"
-                : "Resumen"}
+                : "Resumen del pedido"}
             </h4>
             <div className="flex items-center gap-1">
-              <Button type="button" variant="outline" size="icon" className="h-7 w-7" title="Achicar" onClick={() => ajustarResumen(-80)} disabled={resumenAncho <= RESUMEN_MIN}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 lg:hidden"
+                onClick={() => setPanelMovil("productos")}
+              >
+                <List className="h-4 w-4" />
+                Productos
+              </Button>
+              <Button type="button" variant="outline" size="icon" className="hidden h-7 w-7 lg:inline-flex" title="Achicar" onClick={() => ajustarResumen(-80)} disabled={resumenAncho <= RESUMEN_MIN}>
                 <ChevronsRight className="h-4 w-4" />
               </Button>
-              <Button type="button" variant="outline" size="icon" className="h-7 w-7" title="Agrandar" onClick={() => ajustarResumen(80)} disabled={resumenAncho >= RESUMEN_MAX}>
+              <Button type="button" variant="outline" size="icon" className="hidden h-7 w-7 lg:inline-flex" title="Agrandar" onClick={() => ajustarResumen(80)} disabled={resumenAncho >= RESUMEN_MAX}>
                 <ChevronsLeft className="h-4 w-4" />
               </Button>
             </div>
