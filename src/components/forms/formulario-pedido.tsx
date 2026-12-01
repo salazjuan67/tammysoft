@@ -444,7 +444,7 @@ export function FormularioPedido({
             <button
               type="button"
               onClick={() => setCategoriaActiva("todas")}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${categoriaActiva === "todas" ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+              className={`min-h-9 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${categoriaActiva === "todas" ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
             >
               Todas
             </button>
@@ -453,7 +453,8 @@ export function FormularioPedido({
                 key={c.id}
                 type="button"
                 onClick={() => setCategoriaActiva(c.id)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${categoriaActiva === c.id ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+                title={c.nombre}
+                className={`min-h-9 max-w-full px-3 py-1.5 rounded-full text-xs font-medium transition-colors break-words text-left ${categoriaActiva === c.id ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
                 {c.nombre}
               </button>
@@ -469,28 +470,30 @@ export function FormularioPedido({
                   return (
                     <div
                       key={prod.id}
-                      className={`flex items-center justify-between gap-3 px-3 py-1.5 hover:bg-gray-50 ${cantidad > 0 ? "bg-pink-50" : ""}`}
+                      className={`flex flex-col gap-2 px-3 py-2.5 hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-1.5 ${cantidad > 0 ? "bg-pink-50" : ""}`}
                     >
-                      <span className="w-28 shrink-0 truncate rounded-full bg-pink-100 px-2 py-0.5 text-center text-xs font-semibold text-pink-800">
-                        {prod.categoriaNombre}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-gray-900">{prod.nombre}</p>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <span className="inline-block max-w-full rounded-full bg-pink-100 px-2 py-0.5 text-xs font-semibold text-pink-800 break-words">
+                          {prod.categoriaNombre}
+                        </span>
+                        <p className="text-sm font-medium text-gray-900 break-words leading-snug" title={prod.nombre}>
+                          {prod.nombre}
+                        </p>
                         <p className="text-xs text-gray-500">{formatCurrency(Number(prod.precio))}</p>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <Button type="button" variant="outline" size="icon" className="h-7 w-7" onClick={() => setCantidad(prod.id, cantidad - 1)} disabled={cantidad === 0}>
+                      <div className="flex items-center gap-2 self-end sm:self-auto sm:shrink-0">
+                        <Button type="button" variant="outline" size="icon" className="h-9 w-9 min-h-9 min-w-9" onClick={() => setCantidad(prod.id, cantidad - 1)} disabled={cantidad === 0}>
                           <Minus className="h-3 w-3" />
                         </Button>
                         <Input
                           type="number"
                           min="0"
-                          className="h-7 w-12 text-center text-sm"
+                          className="h-9 w-14 text-center text-sm"
                           value={cantidad || ""}
                           placeholder="0"
                           onChange={(e) => setCantidad(prod.id, parseInt(e.target.value) || 0)}
                         />
-                        <Button type="button" variant="outline" size="icon" className="h-7 w-7" onClick={() => setCantidad(prod.id, cantidad + 1)}>
+                        <Button type="button" variant="outline" size="icon" className="h-9 w-9 min-h-9 min-w-9" onClick={() => setCantidad(prod.id, cantidad + 1)}>
                           <Plus className="h-3 w-3" />
                         </Button>
                       </div>
@@ -536,11 +539,13 @@ export function FormularioPedido({
                 <p className="py-6 text-center text-xs text-gray-400">Tocá el ojito para previsualizar un pedido</p>
               ) : (
                 previewPedido.items.map((item) => (
-                  <div key={item.productoId} className="flex items-start gap-2 text-sm">
-                    <span className="mt-0.5 w-24 shrink-0 truncate rounded-full bg-pink-100 px-2 py-0.5 text-center text-[10px] font-semibold text-pink-800">
-                      {item.producto.categoria?.nombre ?? "Sin categoría"}
-                    </span>
-                    <p className="min-w-0 flex-1 break-words leading-snug text-gray-800">{item.producto.nombre}</p>
+                  <div key={item.productoId} className="flex flex-col gap-2 text-sm sm:flex-row sm:items-start">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <span className="inline-block max-w-full rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-semibold text-pink-800 break-words">
+                        {item.producto.categoria?.nombre ?? "Sin categoría"}
+                      </span>
+                      <p className="break-words leading-snug text-gray-800">{item.producto.nombre}</p>
+                    </div>
                     <div className="flex shrink-0 items-center gap-1">
                       <Button type="button" variant="outline" size="icon" className="h-7 w-7" onClick={() => setPreviewCantidad(item.productoId, item.cantidad - 1)}>
                         <Minus className="h-3 w-3" />
@@ -566,21 +571,25 @@ export function FormularioPedido({
               <p className="py-6 text-center text-xs text-gray-400">Todavía no hay productos</p>
             ) : (
               items.map((item) => (
-                <div key={item.productoId} className="flex items-start gap-2 text-sm">
-                  <span className="mt-0.5 w-24 shrink-0 truncate rounded-full bg-pink-100 px-2 py-0.5 text-center text-[10px] font-semibold text-pink-800">{item.categoriaNombre}</span>
-                  <p className="min-w-0 flex-1 break-words leading-snug text-gray-800">{item.nombre}</p>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <Button type="button" variant="outline" size="icon" className="h-7 w-7" onClick={() => setCantidad(item.productoId, item.cantidad - 1)}>
+                <div key={item.productoId} className="flex flex-col gap-2 text-sm sm:flex-row sm:items-start">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <span className="inline-block max-w-full rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-semibold text-pink-800 break-words">
+                      {item.categoriaNombre}
+                    </span>
+                    <p className="break-words leading-snug text-gray-800">{item.nombre}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
+                    <Button type="button" variant="outline" size="icon" className="h-8 w-8" onClick={() => setCantidad(item.productoId, item.cantidad - 1)}>
                       <Minus className="h-3 w-3" />
                     </Button>
                     <Input
                       type="number"
                       min="0"
-                      className="h-7 w-12 px-1 text-center text-sm"
+                      className="h-8 w-12 px-1 text-center text-sm"
                       value={item.cantidad}
                       onChange={(e) => setCantidad(item.productoId, parseInt(e.target.value) || 0)}
                     />
-                    <Button type="button" variant="outline" size="icon" className="h-7 w-7" onClick={() => setCantidad(item.productoId, item.cantidad + 1)}>
+                    <Button type="button" variant="outline" size="icon" className="h-8 w-8" onClick={() => setCantidad(item.productoId, item.cantidad + 1)}>
                       <Plus className="h-3 w-3" />
                     </Button>
                     <span className="w-16 text-right text-xs font-medium">{formatCurrency(item.subtotal)}</span>
